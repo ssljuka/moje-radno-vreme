@@ -148,11 +148,12 @@ class FakeEl extends FakeTarget {
   }
 }
 
-function setup({ secure = true, controller = true, waiting = null } = {}) {
+function setup({ secure = true, controller = true, active = controller, waiting = null } = {}) {
   globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }) };
   globalThis.Node = FakeEl;
   const reg = new FakeTarget();
   reg.waiting = waiting;
+  reg.active = active ? {} : null;
   const sw = new FakeTarget();
   sw.controller = controller ? {} : null;
   sw.register = async (url, opts) => {
@@ -220,5 +221,27 @@ describe('registerServiceWorker', () => {
     expect(banner.hidden).toBe(true);
     sw.emit('controllerchange');
     expect(env.reloaded).toBeUndefined();
+  });
+
+  // Redosled zabeležen u WebKit-u pod opterećenjem: clients.claim() postavi controller pre nego što stranica
+  // obradi stanje „installed“, a registracija još nema aktivnu verziju
+  it('ST prva instalacija, controller postavljen pre obrade „installed“ -> bez trake', async () => {
+    const { env, sw, reg, banner } = setup({ controller: false });
+    await registerServiceWorker({ banner, env });
+    const w = worker();
+    reg.installing = w;
+    reg.emit('updatefound');
+    sw.controller = w;
+    reg.waiting = w;
+    w.state = 'installed';
+    w.emit('statechange');
+    expect(banner.hidden).toBe(true);
+  });
+
+  it('DT prva instalacija: pri registraciji već „waiting“ i controller, bez aktivne verzije -> bez trake', async () => {
+    const w = worker();
+    const { env, banner } = setup({ controller: true, active: false, waiting: w });
+    await registerServiceWorker({ banner, env });
+    expect(banner.hidden).toBe(true);
   });
 });

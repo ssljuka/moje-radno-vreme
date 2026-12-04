@@ -8,8 +8,10 @@ export async function registerServiceWorker({ banner, env = globalThis } = {}) {
   const reg = await sw.register('./sw.js', { scope: './' });
 
   let accepted = false; // stranica se ponovo učitava samo kad je korisnik sam tražio novu verziju
-  const offer = (worker) => {
-    if (!worker || !sw.controller) return; // prva instalacija: nema stare verzije, ništa se ne nudi
+  // isUpdate se određuje po aktivnoj verziji u trenutku kad je nova primećena. Sam controller nije dovoljan:
+  // pri prvoj instalaciji clients.claim() može da ga postavi pre nego što stranica obradi stanje „installed“.
+  const offer = (worker, isUpdate) => {
+    if (!worker || !isUpdate || !sw.controller) return; // prva instalacija: nema stare verzije, ništa se ne nudi
     banner.replaceChildren(
       h('span', { text: 'Dostupna je nova verzija aplikacije.' }),
       h('button', { type: 'button', class: 'primary', text: 'Osveži', on: { click: () => {
@@ -18,11 +20,12 @@ export async function registerServiceWorker({ banner, env = globalThis } = {}) {
       } } }));
     banner.hidden = false;
   };
-  if (reg.waiting) offer(reg.waiting);
+  if (reg.waiting) offer(reg.waiting, Boolean(reg.active));
   reg.addEventListener('updatefound', () => {
+    const isUpdate = Boolean(reg.active);
     const w = reg.installing;
     w?.addEventListener('statechange', () => {
-      if (w.state === 'installed') offer(w);
+      if (w.state === 'installed') offer(w, isUpdate);
     });
   });
   sw.addEventListener('controllerchange', () => {

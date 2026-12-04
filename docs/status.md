@@ -43,7 +43,8 @@ zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili niš
 - XLSX: sopstveni writer (odluka u T-10); proveren Python `zipfile`/XML i LibreOffice-om. Otvaranje u Numbers i Excel-u (TC-13.3, TC-13.4) nije posebno potvrđeno.
 - Objavljivanje (D-55): repo je **javan** (odluka 04.12.2026). Stvarni podaci su pre prvog push-a uklonjeni iz fixture-a,
   zahteva i istorije. `Paycheck.csv` ostaje samo lokalno (`.gitignore`).
-- Flaky test: TC-04.1 (E2E, dodir intervala) je 04.12.2026 jednom pao, zatim prošao 10/10, u kasnijim celim pokretanjima i u CI-ju. Uzrok nije utvrđen.
+- TC-04.1 (E2E, dodir intervala) je 04.12.2026 jednom pao; poruka o grešci nije sačuvana. Verovatan uzrok je lažni baner
+  „nova verzija“ (vidi defekte): TC-04.3 iz iste grupe je pod opterećenjem padao zbog njega. Nije potvrđeno za TC-04.1.
 - T-12 – T-15 (UI): `QuotaExceededError` → poruka „memorija je puna, napravi backup“; `InvalidStateError` posle nadogradnje u drugoj kartici → „osveži stranicu“.
 - Netestirano (nije izvodljivo van uređaja): stvarno brisanje podataka u Safari-ju i stvarno puna memorija; kvota je testirana simulacijom greške.
 
@@ -52,11 +53,13 @@ zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili niš
 | Skup | Rezultat |
 |---|---|
 | Lint | 0 grešaka |
-| Unit (Vitest) | 845 / 845, bez unhandled errors (i u TZ Pacific/Kiritimati i America/Adak) |
-| E2E (Playwright, WebKit, 375 px) | 157 / 157 (… podrazumevana smena 13, Podaci 21, PWA 5: offline, manifest, CSP, trajno čuvanje) |
+| Unit (Vitest) | 847 / 847, bez unhandled errors (i u TZ Pacific/Kiritimati i America/Adak) |
+| E2E (Playwright, WebKit, 375 px) | 157 / 157 (… podrazumevana smena 13, Podaci 21, PWA 5: offline, manifest, CSP, trajno čuvanje); 3 ponavljanja 471 / 471; `entries` + `settings` pod opterećenjem CPU-a 606 / 606 |
 | Mutation testing T-01 – T-16 | 225 od 230 ubijeno; 4 equivalent mutants (calendar M5, leave M5, calc M3, overview O7); dashboard M7 otkrio suvišnu proveru, uklonjena |
 
-Defekti nađeni i ispravljeni: `runTx` je pri prekidu transakcije sa više zahteva na čekanju ostavljao odbijanje bez handler-a (Vitest `exit=1`) (T-08, 04.12.2026); ime backup fajla po UTC datumu (posle ponoći jučerašnji datum) (T-15);
+Defekti nađeni i ispravljeni: pri prvoj instalaciji se povremeno prikazivao baner „Dostupna je nova verzija“, jer `clients.claim()`
+postavi `controller` pre obrade stanja `installed`; sada se ažuriranje određuje po `reg.active` (T-16, 04.12.2026; CI run 47395833359,
+reprodukovano u WebKit-u pod opterećenjem: 13 padova pre ispravke, 0 posle; prava nova verzija proverena posebno); `runTx` je pri prekidu transakcije sa više zahteva na čekanju ostavljao odbijanje bez handler-a (Vitest `exit=1`) (T-08, 04.12.2026); ime backup fajla po UTC datumu (posle ponoći jučerašnji datum) (T-15);
 polja za datum sa `inputmode="decimal"` (T-13); `runTx` je kod prekida transakcije od strane baze prijavljivao posledičnu grešku
 (AbortError) umesto uzroka (QuotaExceededError) (T-08); Playwright profil 320 px umesto 375 px (T-00); pogrešno očekivanje u testu
 o redosledu naziva praznika (T-02); nedostajao test za prekoračenje u `sumUnits` (T-03).
