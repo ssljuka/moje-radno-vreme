@@ -39,12 +39,11 @@ zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili niš
 ## Otvoreno
 
 - Nema otvorenih pitanja u zahtevima.
-- Ručne provere pre izdanja: tumačenje praznika 2027 (TC-07.3) prema saopštenju Vlade; prečišćen tekst zakona posle 92/2011;
-  smoke test na iPhone-u (T-17); jednokratni import pravog `Paycheck.csv` (TC-16.1a).
-- XLSX: sopstveni writer (odluka u T-10); proveren Python `zipfile`/XML i LibreOffice-om. Ručno u T-17: otvaranje u Numbers i Excel-u (TC-13.3, TC-13.4).
+- Nije provereno: tumačenje praznika 2027 (TC-07.3) prema saopštenju Vlade; prečišćen tekst zakona posle 92/2011.
+- XLSX: sopstveni writer (odluka u T-10); proveren Python `zipfile`/XML i LibreOffice-om. Otvaranje u Numbers i Excel-u (TC-13.3, TC-13.4) nije posebno potvrđeno.
 - Objavljivanje (D-55): repo je **javan** (odluka 04.12.2026). Stvarni podaci su pre prvog push-a uklonjeni iz fixture-a,
   zahteva i istorije. `Paycheck.csv` ostaje samo lokalno (`.gitignore`).
-- Flaky test: TC-04.1 (E2E, dodir intervala) je 04.12.2026 jednom pao, zatim prošao 10/10 i u dva cela pokretanja. Uzrok nije utvrđen.
+- Flaky test: TC-04.1 (E2E, dodir intervala) je 04.12.2026 jednom pao, zatim prošao 10/10, u kasnijim celim pokretanjima i u CI-ju. Uzrok nije utvrđen.
 - T-12 – T-15 (UI): `QuotaExceededError` → poruka „memorija je puna, napravi backup“; `InvalidStateError` posle nadogradnje u drugoj kartici → „osveži stranicu“.
 - Netestirano (nije izvodljivo van uređaja): stvarno brisanje podataka u Safari-ju i stvarno puna memorija; kvota je testirana simulacijom greške.
 
@@ -62,7 +61,14 @@ polja za datum sa `inputmode="decimal"` (T-13); `runTx` je kod prekida transakci
 (AbortError) umesto uzroka (QuotaExceededError) (T-08); Playwright profil 320 px umesto 375 px (T-00); pogrešno očekivanje u testu
 o redosledu naziva praznika (T-02); nedostajao test za prekoračenje u `sumUnits` (T-03).
 
+## Ručno testiranje na iPhone-u
+
+| Provera | Rezultat (potvrda korisnika, posle objave 04.12.2026) |
+|---|---|
+| T-17 smoke test | prošao, aplikacija radi dobro; pojedinačne stavke (offline, restart, share sheet, Numbers/Excel, VoiceOver) nisu posebno prijavljene |
+| TC-16.1a import pravog `Paycheck.csv` | prošao, uvoz u redu |
+
 ## Sledeći korak
 
-Aplikacija je objavljena 04.12.2026 na `https://ssljuka.github.io/moje-radno-vreme/` (GitHub Pages; svaki push na `main`
-prolazi testove i objavljuje novu verziju). Sledi T-17: ručna provera na iPhone-u i TC-16.1a.
+Aplikacija je objavljena na `https://ssljuka.github.io/moje-radno-vreme/` (GitHub Pages; svaki push na `main`
+prolazi testove i objavljuje novu verziju). Svi planirani zadaci T-00 – T-17 su završeni. Ostaju otvorene stavke iz odeljka „Otvoreno“.
