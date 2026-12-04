@@ -538,6 +538,46 @@ preostalo 13 − 2 − 3 = **8 (planirano 3)**.
 | TC-17.20 | BVA | danas = 01.01.2027 | pokazatelji se resetuju na 2027; podaci iz 2026 se ne broje |
 | TC-17.21 | UC | Playwright WebKit 375 px | dashboard vidljiv bez skrolovanja, iznad liste unosa |
 
+### REQ-18 Mesečni kalendar na početnoj
+
+U pregledu „Mesec“ prikazuje se kalendar izabranog meseca (D-57 – D-59). Redosled na ekranu: dashboard, kalendar, lista unosa.
+
+- AC-18.1 Kalendar prikazuje sve dane izabranog meseca u 7 kolona; nedelja počinje ponedeljkom. Polja pre prvog i posle poslednjeg dana su prazna (dani susednih meseci se ne prikazuju).
+- AC-18.2 Prati isti mesec kao lista i zbirovi: strelice za prethodni i sledeći mesec menjaju sve zajedno, u opsegu 2000–2099. Prikazi „Dan“ i „Nedelja“ nemaju kalendar.
+- AC-18.3 Dan sa bar jednim unosom rada je plav, i kada je vikend ili praznik. Više unosa istog dana daje jednu oznaku.
+- AC-18.4 Dan sa dnevnim zbirom rada preko 8h ima oznaku „+“ (D-07; važi i za neradni dan, D-19). Tačno 8h nema oznaku.
+- AC-18.5 Dan odsustva koji se broji (D-18) je crven sa slovom „B“ za bolovanje, odnosno zelen sa slovom „G“ za godišnji.
+- AC-18.6 Godišnji posle današnjeg datuma je svetlije zelen; današnji i prošli su tamnije zeleni. Bolovanje ima istu crvenu bez obzira na datum.
+- AC-18.7 Vikend i praznik unutar opsega odsustva nisu obojeni i nemaju slovo.
+- AC-18.8 Praznik ima posebnu oznaku broja (narandžasta podvučena crta, ne crvena boja), i kada na taj dan postoji unos.
+- AC-18.9 Današnji dan ima okvir, uz svaku drugu oznaku. „Danas“ se uzima iz istog izvora kao u dashboard-u (AC-17.11).
+- AC-18.10 Ispod kalendara je legenda: rad, bolovanje (B), godišnji (G), planiran godišnji, praznik, „+“ prekovremeno.
+- AC-18.11 Dodir na dan: dan bez unosa rada i van svakog opsega odsustva otvara novi unos sa tim datumom (`#/unos/DATUM`); dan sa radom ili u opsegu odsustva (i vikend i praznik unutar njega) otvara pregled dana (`#/dan/DATUM`).
+- AC-18.12 Svaki dan ima tekstualni opis za VoiceOver: dan i datum, „danas“, naziv praznika, vrsta unosa (za godišnji i „planiran“), sati rada i prekovremeno. Značenje ne zavisi samo od boje.
+- AC-18.13 Na širini 375 px nema horizontalnog skrolovanja; polje dana je najmanje 44 × 44 px; kontrast broja prema pozadini je najmanje 4,5 : 1 u svetloj i tamnoj temi. Do kraja kalendara sme da se skroluje, a dashboard ostaje na vrhu i vidljiv bez skrolovanja (TC-17.21).
+- AC-18.14 Kalendar se ažurira posle snimanja, izmene, brisanja i importa, kao i posle prekida godišnjeg bolovanjem.
+
+| ID | Tehnika | Ulaz | Očekivano |
+|---|---|---|---|
+| TC-18.1 | BVA | jun 2026 (počinje u ponedeljak) / mart 2026 (počinje u nedelju) | 0 praznih polja pre 1., 5 redova / 6 praznih polja, 6 redova |
+| TC-18.2 | BVA | februar 2027 / februar 2028 | 28 dana u 4 reda / 29 dana |
+| TC-18.3 | BVA | januar 2000 / decembar 2099 | prikazani; nema prethodnog, odnosno sledećeg meseca |
+| TC-18.4 | UC | strelica „sledeći mesec“ | kalendar, zbirovi i lista prikazuju isti mesec |
+| TC-18.5 | DT | rad radnim danom / subotom / na praznik | plav; na praznik i oznaka praznika |
+| TC-18.6 | BVA | dnevni zbir 7:59 / 8:00 / 8:01; dva unosa 4h + 4h01 | bez „+“ / bez „+“ / „+“ / jedna oznaka sa „+“ |
+| TC-18.7 | DT | bolovanje čet–uto | čet, pet, pon, uto crveni sa „B“; sub i ned bez boje |
+| TC-18.8 | DT | godišnji preko praznika 11.11.2026 | radni dani zeleni sa „G“; praznik bez zelene i bez „G“, sa oznakom praznika |
+| TC-18.9 | BVA | godišnji juče – sutra | juče i danas tamnije zeleni, sutra svetlije |
+| TC-18.10 | EP | bolovanje u budućnosti | ista crvena kao prošlo |
+| TC-18.11 | EP | današnji dan bez unosa / sa radom | okvir / okvir i plava |
+| TC-18.12 | EP | mesec bez unosa | nijedan dan obojen; praznici i današnji dan označeni |
+| TC-18.13 | DT | dodir: prazan radni dan / prazan vikend / dan sa radom / dan odsustva / vikend unutar odsustva | novi unos / novi unos / pregled dana / pregled dana / pregled dana |
+| TC-18.14 | ST | snimanje rada → izmena datuma → brisanje | oznaka se pojavi → premesti → nestane |
+| TC-18.15 | ST | godišnji, pa bolovanje koje ga prekida | dani od početka bolovanja postaju crveni |
+| TC-18.16 | EP | opis dana sa radom preko 8h, praznika i planiranog godišnjeg | opis sadrži datum, status, naziv praznika, sate i prekovremeno |
+| TC-18.17 | UC | Playwright WebKit 375 px, svetla i tamna tema | nema horizontalnog skrolovanja; polja ≥ 44 px; dashboard vidljiv bez skrolovanja |
+| TC-18.18 | EG | prikaz „Dan“ i „Nedelja“ | kalendar se ne prikazuje |
+
 ---
 
 ## 5. Izvedena pravila (potvrđena 2026-11-29, važe kao odluke)
@@ -601,6 +641,9 @@ Naknadno izvedena pravila (sva razrešena):
 | D-54 | Unos vremena: `HH:MM` ili četiri cifre `HHMM` (pretvara se u `HH:MM`) |
 | D-55 | Objavljivanje: GitHub Pages (HTTPS), objavljuje se samo `src/`; Service Worker kešira celu aplikaciju (offline), nova verzija se aktivira posle „Osveži“; CSP dozvoljava samo isti sajt; traži se trajno čuvanje (`navigator.storage.persist()`) |
 | D-56 | Podrazumevana smena u novom unosu rada je `07:00`–`15:00`, fiksno u v1 (ne podešava se); ne popunjava se ako dan već ima unos rada, a ne primenjuje se na izmenu ni na import (potvrđeno 04.12.2026) |
+| D-57 | Početna u pregledu „Mesec“ ima mesečni kalendar između dashboard-a i liste unosa; nedelja počinje ponedeljkom (potvrđeno 04.12.2026) |
+| D-58 | Oznake dana: rad plavo; bolovanje crveno sa „B“; godišnji zeleno sa „G“, posle današnjeg datuma svetlije; „+“ za dan preko 8h; praznik posebnom oznakom broja, ne crvenom; današnji dan okvirom; vikend i praznik unutar odsustva bez boje (potvrđeno 04.12.2026) |
+| D-59 | Dodir na dan u kalendaru: prazan dan van odsustva otvara novi unos za taj datum, a dan sa radom ili u opsegu odsustva pregled dana (potvrđeno 04.12.2026) |
 
 ## 7. Van opsega v1
 

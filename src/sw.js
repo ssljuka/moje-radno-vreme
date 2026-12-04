@@ -3,7 +3,7 @@
 // Spisak i verziju piše `npm run sw:update`; unit test proverava da su ažurni.
 
 // <precache>
-const CACHE_VERSION = 'c0ce24fd67c1';
+const CACHE_VERSION = '6b0aa9f1375f';
 const PRECACHE = [
   './',
   'core/app.js',
@@ -17,6 +17,7 @@ const PRECACHE = [
   'core/importCsv.js',
   'core/leave.js',
   'core/money.js',
+  'core/monthCalendar.js',
   'core/rules.js',
   'core/time.js',
   'core/xlsx.js',
@@ -31,6 +32,7 @@ const PRECACHE = [
   'storage/repo.js',
   'styles.css',
   'ui/app.js',
+  'ui/calendarView.js',
   'ui/clock.js',
   'ui/components.js',
   'ui/data.js',

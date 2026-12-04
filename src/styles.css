@@ -11,6 +11,16 @@
   --error-bg: #fdecea;
   --radius: 12px;
   --gap: 16px;
+  --cal-work: #0a5fd8;
+  --cal-work-text: #ffffff;
+  --cal-sick: #b3261e;
+  --cal-sick-text: #ffffff;
+  --cal-annual: #1a7336;
+  --cal-annual-text: #ffffff;
+  --cal-planned: #bfe8c9;
+  --cal-planned-text: #0f3d1d;
+  --cal-holiday: #d96500;
+  --cal-holiday-on-fill: #ffb020;
   color-scheme: light dark;
 }
 
@@ -25,6 +35,16 @@
     --accent-text: #0b1220;
     --error: #ffb4ab;
     --error-bg: #3b1d1a;
+    --cal-work: #5b9dff;
+    --cal-work-text: #0b1220;
+    --cal-sick: #ff8a80;
+    --cal-sick-text: #2d0503;
+    --cal-annual: #3fae5c;
+    --cal-annual-text: #04170a;
+    --cal-planned: #c5f0cf;
+    --cal-planned-text: #0c3318;
+    --cal-holiday: #ffa040;
+    --cal-holiday-on-fill: #7a3300;
   }
 }
 
@@ -230,3 +250,33 @@ input[type="date"] { -webkit-appearance: none; appearance: none; }
   margin: var(--gap); padding: 10px 12px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--accent);
 }
 .update-banner[hidden] { display: none; }
+
+/* REQ-18: mesečni kalendar. Negativna margina daje polju dana najmanje 44 px na 375 px (AC-18.13) */
+.calendar { margin: 12px -12px 0; }
+.cal-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cal-table th { font-size: 0.85rem; font-weight: 600; color: var(--muted); padding: 0 0 4px; }
+.cal-table td { padding: 1px; vertical-align: top; }
+.cal-day {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 46px; border: 2px solid transparent; border-radius: 8px; font-variant-numeric: tabular-nums;
+  color: var(--text); text-decoration: none;
+}
+.cal-num { line-height: 1.15; border-bottom: 3px solid transparent; font-weight: 600; }
+.cal-mark { min-height: 14px; line-height: 14px; font-size: 0.8rem; font-weight: 700; }
+.is-work { background: var(--cal-work); color: var(--cal-work-text); }
+.is-sick { background: var(--cal-sick); color: var(--cal-sick-text); }
+.is-annual { background: var(--cal-annual); color: var(--cal-annual-text); }
+.is-planned { background: var(--cal-planned); color: var(--cal-planned-text); }
+.is-holiday .cal-num { border-bottom-color: var(--cal-holiday); }
+.is-work.is-holiday .cal-num { border-bottom-color: var(--cal-holiday-on-fill); }
+.cal-day.is-today { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--card); }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 8px 12px 0; padding: 0; font-size: 0.85rem; color: var(--muted); }
+.cal-legend li { display: flex; align-items: center; gap: 4px; }
+.cal-key {
+  display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border: 1px solid var(--line); border-radius: 6px; font-size: 0.8rem; color: var(--text);
+}
+.cal-key.is-work { color: var(--cal-work-text); }
+.cal-key.is-sick { color: var(--cal-sick-text); }
+.cal-key.is-annual { color: var(--cal-annual-text); }
+.cal-key.is-planned { color: var(--cal-planned-text); }

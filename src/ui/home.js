@@ -1,5 +1,6 @@
-// Početna: dashboard na vrhu (REQ-17), izbor pregleda dan / nedelja / mesec (REQ-12), lista unosa meseca.
+// Početna: dashboard na vrhu (REQ-17), izbor pregleda dan / nedelja / mesec (REQ-12), kalendar (REQ-18) i lista unosa meseca.
 import { h } from './dom.js';
+import { renderCalendar } from './calendarView.js';
 import { EntryType } from '../core/entries.js';
 import { formatTime } from '../core/time.js';
 import { leaveDays } from '../core/leave.js';
@@ -73,6 +74,7 @@ export async function renderHome(root, ctx, params = {}) {
         current.year > 2000 || current.month > 1 ? h('a', { href: `#/mesec/${ym(prev)}`, class: 'button-link secondary', text: '‹', attrs: { 'aria-label': 'Prethodni mesec' } }) : h('span'),
         h('h2', { id: 'month-label', text: monthLabel(current) }),
         current.year < 2099 || current.month < 12 ? h('a', { href: `#/mesec/${ym(next)}`, class: 'button-link secondary', text: '›', attrs: { 'aria-label': 'Sledeći mesec' } }) : h('span')),
+      renderCalendar(current, entries, today), // REQ-18
       ...renderMonthTotals(current, entries),
       list.length > 0
         ? h('ul', { class: 'entry-list', id: 'entry-list' }, list.map(entryRow))

@@ -25,13 +25,14 @@ Stanje na dan: 2026-12-04. Detalji zahteva: `docs/zahtevi.md`.
 | T-15 | `src/ui/data.js`, `files.js` | ekran Podaci: export CSV / XLSX za period, backup, restore (provera pa potvrda zamene), import CSV (greške po redu ili pregled pa potvrda); fajl kroz iOS share sheet (Web Share API), rezerva preuzimanje; fajl > 10 MB se odbija pre čitanja |
 | T-16 | `src/sw.js`, `manifest.webmanifest`, `icons/`, `ui/pwa.js`, `scripts/`, `.github/workflows/pages.yml` | PWA: manifest i ikonice, Service Worker (keš cele aplikacije, offline, „Osveži“ za novu verziju), CSP, trajno čuvanje sa statusom na ekranu Podaci; workflow za GitHub Pages (akcije zakucane na SHA) |
 | D-56 | `src/ui/entryForm.js` | novi unos rada: polja unapred `07:00`–`15:00` za dan bez rada, prazna za dan sa radom; vremena koja je korisnik menjao ostaju (AC-02.5 – AC-02.8) |
+| REQ-18 | `src/core/monthCalendar.js`, `src/ui/calendarView.js`, `home.js`, `styles.css` | mesečni kalendar na početnoj (D-57 – D-59): rad plavo, bolovanje „B“, godišnji „G“ (planiran svetliji), „+“ preko 8h, praznik, današnji dan, legenda, opisi za VoiceOver; dodir otvara novi unos ili pregled dana |
 
 Ostalo: `.gitignore` (sa `Paycheck.csv`), sintetički fixture `tests/fixtures/paycheck-anon.csv` (generator `scripts/make-fixture.py`),
 referentni fixture-i za Vaskrs, ISO nedelje i prenete praznike (2000–2099). Pre objavljivanja (04.12.2026) istorija T-00 – T-16 je spojena u jedan commit, bez stvarnih podataka. Dev zavisnost: fake-indexeddb 6.2.8.
 
 ## Potvrđene odluke
 
-Sve odluke D-01 – D-56 i pravila P-01 – P-13 su potvrđeni (vidi `docs/zahtevi.md`, sekcije 3, 5 i 6). Ključne:
+Sve odluke D-01 – D-59 i pravila P-01 – P-13 su potvrđeni (vidi `docs/zahtevi.md`, sekcije 3, 5 i 6). Ključne:
 PWA, podaci na telefonu (Vanilla JS + IndexedDB); snimak cena uz unos; prekovremeno preko 8h dnevno;
 vikend/praznik jedna cena; godišnji 100 %, bolovanje 65 %; bolovanje prekida godišnji;
 zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili ništa); dashboard za tekuću godinu.
@@ -39,6 +40,7 @@ zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili niš
 ## Otvoreno
 
 - Nema otvorenih pitanja u zahtevima.
+- Kalendar (REQ-18) nije proveren na pravom iPhone-u: izgled, dodir prstom, VoiceOver.
 - Nije provereno: tumačenje praznika 2027 (TC-07.3) prema saopštenju Vlade; prečišćen tekst zakona posle 92/2011.
 - XLSX: sopstveni writer (odluka u T-10); proveren Python `zipfile`/XML i LibreOffice-om. Otvaranje u Numbers i Excel-u (TC-13.3, TC-13.4) nije posebno potvrđeno.
 - Objavljivanje (D-55): repo je **javan** (odluka 04.12.2026). Stvarni podaci su pre prvog push-a uklonjeni iz fixture-a,
@@ -53,8 +55,8 @@ zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili niš
 | Skup | Rezultat |
 |---|---|
 | Lint | 0 grešaka |
-| Unit (Vitest) | 847 / 847, bez unhandled errors (i u TZ Pacific/Kiritimati i America/Adak) |
-| E2E (Playwright, WebKit, 375 px) | 157 / 157 (… podrazumevana smena 13, Podaci 21, PWA 5: offline, manifest, CSP, trajno čuvanje); 3 ponavljanja 471 / 471; `entries` + `settings` pod opterećenjem CPU-a 606 / 606 |
+| Unit (Vitest) | 891 / 891, bez unhandled errors (i u TZ Pacific/Kiritimati i America/Adak) |
+| E2E (Playwright, WebKit, 375 px) | 184 / 184 (… kalendar 27, podrazumevana smena 13, Podaci 21, PWA 5: offline, manifest, CSP, trajno čuvanje); pre kalendara: 3 ponavljanja 471 / 471, `entries` + `settings` pod opterećenjem CPU-a 606 / 606; kalendar 3 ponavljanja 81 / 81; mutation testing kalendara 21 / 21 |
 | Mutation testing T-01 – T-16 | 225 od 230 ubijeno; 4 equivalent mutants (calendar M5, leave M5, calc M3, overview O7); dashboard M7 otkrio suvišnu proveru, uklonjena |
 
 Defekti nađeni i ispravljeni: pri prvoj instalaciji se povremeno prikazivao baner „Dostupna je nova verzija“, jer `clients.claim()`
@@ -74,4 +76,4 @@ o redosledu naziva praznika (T-02); nedostajao test za prekoračenje u `sumUnits
 ## Sledeći korak
 
 Aplikacija je objavljena na `https://ssljuka.github.io/moje-radno-vreme/` (GitHub Pages; svaki push na `main`
-prolazi testove i objavljuje novu verziju). Svi planirani zadaci T-00 – T-17 su završeni. Ostaju otvorene stavke iz odeljka „Otvoreno“.
+prolazi testove i objavljuje novu verziju). Svi planirani zadaci T-00 – T-17 i kalendar (REQ-18) su završeni. Ostaju otvorene stavke iz odeljka „Otvoreno“.
