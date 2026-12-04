@@ -1,0 +1,7 @@
+# Stvarna evidencija korisnika - ne commit-ovati (za testove: tests/fixtures/paycheck-anon.csv)
+Paycheck.csv
+
+# Alati
+node_modules/
+test-results/
+playwright-report/

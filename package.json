@@ -1,0 +1,28 @@
+{
+  "name": "moje-radno-vreme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Evidencija radnog vremena, godišnjeg odmora i bolovanja (PWA)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1 --directory src",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test",
+    "lint": "eslint .",
+    "sw:update": "node scripts/sw-update.mjs",
+    "sw:check": "node scripts/sw-update.mjs --check"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "eslint": "10.15.0",
+    "fake-indexeddb": "6.2.8",
+    "globals": "17.14.0",
+    "vitest": "5.1.0"
+  }
+}

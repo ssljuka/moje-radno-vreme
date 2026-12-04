@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!-- CSP: samo datoteke sa istog sajta; bez inline skripti, eval-a, spoljnih servisa i ugrađivanja -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0a5fd8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Radno vreme">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Moje radno vreme</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <p id="app-title" class="app-title">Moje radno vreme</p>
+  </header>
+  <p id="alert" class="alert" role="alert" hidden></p>
+  <div id="update-banner" class="update-banner" role="status" hidden></div>
+  <main id="screen" tabindex="-1"></main>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <nav class="tabbar" aria-label="Glavni meni">
+    <a href="#/">Početna</a>
+    <a href="#/unos">Unos</a>
+    <a href="#/podaci">Podaci</a>
+    <a href="#/podesavanja">Podešavanja</a>
+  </nav>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
