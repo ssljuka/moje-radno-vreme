@@ -3,7 +3,7 @@
 // Spisak i verziju piše `npm run sw:update`; unit test proverava da su ažurni.
 
 // <precache>
-const CACHE_VERSION = '6a73fee5e84c';
+const CACHE_VERSION = 'c95b9ebeaeab';
 const PRECACHE = [
   './',
   'core/app.js',

@@ -11,7 +11,8 @@ Oznake:
 - `O-xx` otvoreno pitanje
 
 Tehnike: **EP** (equivalence partitioning), **BVA** (boundary value analysis),
-**DT** (decision table), **ST** (state transition), **UC** (use case / E2E scenario).
+**DT** (decision table), **ST** (state transition), **UC** (use case / E2E scenario),
+**EG** (error guessing).
 
 ---
 
@@ -111,6 +112,10 @@ Dodatni test conditions:
 - AC-02.2 Pri snimanju unos pamti sve tri cene iz Podešavanja (D-12).
 - AC-02.3 Više unosa istog dana je dozvoljeno ako se ne preklapaju (REQ-04).
 - AC-02.4 Prekovremeno i zarada dana vide se odmah posle snimanja (D-07).
+- AC-02.5 Kod novog unosa rada za dan bez unosa rada, početak i kraj su unapred popunjeni sa `07:00` i `15:00` i mogu se prepisati (D-56). Važi i za subotu, nedelju i praznik.
+- AC-02.6 Ako izabrani dan već ima unos rada, polja početak i kraj su prazna (D-56).
+- AC-02.7 Pri promeni datuma pravila AC-02.5 i AC-02.6 primenjuju se ponovo, osim ako je korisnik menjao početak ili kraj: tada oba polja ostaju kakva jesu. Promena vrste unosa ne menja ta polja.
+- AC-02.8 Izmena postojećeg unosa prikazuje njegova vremena; popunjavanje se ne primenjuje.
 
 | ID | Tehnika | Ulaz | Očekivano |
 |---|---|---|---|
@@ -121,6 +126,13 @@ Dodatni test conditions:
 | TC-02.5 | BVA | 31.12.1999 / 01.01.2000 / 31.12.2099 / 01.01.2100 | odbijeno / prihvaćeno / prihvaćeno / odbijeno (D-35) |
 | TC-02.6 | EP | datum u budućnosti (npr. sutra) | prihvaćeno (D-35) |
 | TC-02.7 | BVA | odsustvo 28.12.2099 – 02.01.2100 | odbijeno (kraj van opsega) |
+| TC-02.8 | UC | nov unos, dan bez unosa → odmah „Sačuvaj“ | polja `07:00` / `15:00`; snimljeno, 8h, prekovremeno 0h |
+| TC-02.9 | DT | nov unos za dan koji već ima rad 07:00–15:00 | polja prazna |
+| TC-02.10 | DT | nov unos za praznu subotu / nedelju / praznik | polja `07:00` / `15:00` |
+| TC-02.11 | ST | netaknuta polja, datum: prazan dan → dan sa radom → prazan dan | popunjeno → prazno → popunjeno |
+| TC-02.12 | ST | prepisan početak, pa promena datuma na dan sa radom i na prazan dan | oba polja nepromenjena |
+| TC-02.13 | EP | izmena unosa 09:00–12:00 | prikazuje `09:00` / `12:00`; promena datuma ih ne menja |
+| TC-02.14 | EG | vrsta Rad → Godišnji → Rad, sa netaknutim i sa prepisanim poljima | vremena ista kao pre promene vrste |
 
 ### REQ-03 Validacija vremena smene
 
@@ -588,6 +600,7 @@ Naknadno izvedena pravila (sva razrešena):
 | D-53 | XLSX se pravi sopstvenim writer-om bez zavisnosti (`src/core/xlsx.js`) |
 | D-54 | Unos vremena: `HH:MM` ili četiri cifre `HHMM` (pretvara se u `HH:MM`) |
 | D-55 | Objavljivanje: GitHub Pages (HTTPS), objavljuje se samo `src/`; Service Worker kešira celu aplikaciju (offline), nova verzija se aktivira posle „Osveži“; CSP dozvoljava samo isti sajt; traži se trajno čuvanje (`navigator.storage.persist()`) |
+| D-56 | Podrazumevana smena u novom unosu rada je `07:00`–`15:00`, fiksno u v1 (ne podešava se); ne popunjava se ako dan već ima unos rada, a ne primenjuje se na izmenu ni na import (potvrđeno 04.12.2026) |
 
 ## 7. Van opsega v1
 

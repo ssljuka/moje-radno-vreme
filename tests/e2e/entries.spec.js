@@ -445,3 +445,123 @@ test('polja za datum nemaju inputmode (iOS prikazuje izbor datuma, ne numeričku
   for (const id of ['work-date', 'leave-from', 'leave-to']) await expect(page.locator(`#${id}`)).not.toHaveAttribute('inputmode', /.*/);
   await expect(page.locator('#work-start')).toHaveAttribute('inputmode', 'numeric');
 });
+
+// Podrazumevana smena (D-56, AC-02.5 – AC-02.8)
+test.describe('podrazumevana smena 07:00–15:00 (REQ-02)', () => {
+  const dateField = (page) => page.getByLabel('Datum');
+  const expectTimes = async (page, start, end) => {
+    await expect(page.getByLabel('Početak')).toHaveValue(start);
+    await expect(page.getByLabel('Kraj')).toHaveValue(end);
+  };
+  // Posle promene datuma polja su prazna dok forma čita bazu. Naše čitanje se završava posle njenog,
+  // pa provera „prazno“ posle toga ne može lažno da prođe.
+  const pickDate = async (page, date) => {
+    await dateField(page).fill(date);
+    await listEntries(page);
+  };
+  const openDay = async (page, date) => {
+    await page.goto(`/#/unos/${date}`);
+    await expect(dateField(page)).toHaveValue(date);
+  };
+
+  test('TC-02.8 UC dan bez unosa -> 07:00 / 15:00, odmah „Sačuvaj“ -> 8:00 h, prekovremeno 0:00', async ({ page }) => {
+    await openNew(page);
+    await openDay(page, '2026-03-04');
+    await expectTimes(page, '07:00', '15:00');
+    await save(page);
+    await expect(status(page)).toContainText('8:00 h, prekovremeno 0:00');
+    expect(await listEntries(page)).toMatchObject([{ type: 'rad', date: '2026-03-04', start: 420, end: 900 }]);
+    await expectTimes(page, '', ''); // dan sada ima rad (AC-02.6)
+    await pickDate(page, '2026-03-05');
+    await expectTimes(page, '07:00', '15:00'); // posle snimanja se popunjavanje ponovo primenjuje
+  });
+
+  test('TC-02.9 DT dan sa radom -> polja prazna (otvaranje po linku i izbor datuma)', async ({ page }) => {
+    await openNew(page);
+    await seed(page, [work('2026-03-04', 420, 900)]);
+    await openDay(page, '2026-03-04');
+    await expectTimes(page, '', '');
+    await openDay(page, '2026-03-05');
+    await expectTimes(page, '07:00', '15:00');
+    await pickDate(page, '2026-03-04');
+    await expectTimes(page, '', '');
+  });
+
+  test('TC-02.9 DT današnji datum (bez linka) sa radom -> prazno', async ({ page }) => {
+    await openNew(page);
+    await seed(page, [work('2026-11-29', 420, 900)]);
+    await page.reload();
+    await expect(dateField(page)).toHaveValue('2026-11-29');
+    await expectTimes(page, '', '');
+  });
+
+  test('AC-02.5 DT dan sa odsustvom, bez rada -> popunjeno', async ({ page }) => {
+    await openNew(page);
+    await seed(page, [annual('2026-03-02', '2026-03-06')]);
+    await openDay(page, '2026-03-04');
+    await expectTimes(page, '07:00', '15:00');
+  });
+
+  for (const [kind, date] of [['subota', '2026-12-05'], ['nedelja', '2026-12-06'], ['praznik (sreda)', '2026-11-11']]) {
+    test(`TC-02.10 DT prazan neradni dan: ${kind} ${date} -> popunjeno`, async ({ page }) => {
+      await openNew(page);
+      await openDay(page, date);
+      await expectTimes(page, '07:00', '15:00');
+    });
+  }
+
+  test('TC-02.11 ST netaknuta polja: prazan dan -> dan sa radom -> prazan dan', async ({ page }) => {
+    await openNew(page);
+    await seed(page, [work('2026-03-05', 420, 900)]);
+    await pickDate(page, '2026-03-04');
+    await expectTimes(page, '07:00', '15:00');
+    await pickDate(page, '2026-03-05');
+    await expectTimes(page, '', '');
+    await pickDate(page, '2026-03-06');
+    await expectTimes(page, '07:00', '15:00');
+  });
+
+  for (const [what, label, value, start, end] of [
+    ['prepisan početak', 'Početak', '09:00', '09:00', '15:00'],
+    ['prepisan kraj', 'Kraj', '17:00', '07:00', '17:00'],
+    ['obrisan početak', 'Početak', '', '', '15:00'],
+  ]) {
+    test(`TC-02.12 ST ${what}, pa promena datuma -> oba polja nepromenjena`, async ({ page }) => {
+      await openNew(page);
+      await seed(page, [work('2026-03-05', 420, 900)]);
+      await pickDate(page, '2026-03-04');
+      await expectTimes(page, '07:00', '15:00');
+      await page.getByLabel(label).fill(value);
+      for (const date of ['2026-03-05', '2026-03-06']) {
+        await pickDate(page, date);
+        await expectTimes(page, start, end);
+      }
+    });
+  }
+
+  test('TC-02.13 EP izmena unosa 09:00–12:00 -> njegova vremena, promena datuma ih ne menja', async ({ page }) => {
+    await openNew(page);
+    const [id] = await seed(page, [work('2026-03-04', 540, 720)]);
+    await page.goto(`/#/izmena/${id}`);
+    await expect(page.getByRole('heading', { name: 'Izmena unosa' })).toBeVisible();
+    await expectTimes(page, '09:00', '12:00');
+    await pickDate(page, '2026-03-05');
+    await expectTimes(page, '09:00', '12:00');
+  });
+
+  test('TC-02.14 EG Rad -> Godišnji -> Rad: netaknuta i prepisana vremena ostaju', async ({ page }) => {
+    await openNew(page);
+    await openDay(page, '2026-03-04');
+    const roundTrip = async () => {
+      await pickType(page, 'Godišnji');
+      await expect(page.getByLabel('Početak')).toBeHidden();
+      await pickType(page, 'Rad');
+    };
+    await expectTimes(page, '07:00', '15:00');
+    await roundTrip();
+    await expectTimes(page, '07:00', '15:00');
+    await page.getByLabel('Početak').fill('10:00');
+    await roundTrip();
+    await expectTimes(page, '10:00', '15:00');
+  });
+});

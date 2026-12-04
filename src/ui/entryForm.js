@@ -12,6 +12,9 @@ import { unitsToPara, formatRSD } from '../core/money.js';
 import { formatDate, weekdayName, formatHours } from '../core/export.js';
 import { RepoError } from '../storage/repo.js';
 
+// Podrazumevana smena u novom unosu rada (D-56)
+const DEFAULT_SHIFT = { start: '07:00', end: '15:00' };
+
 const TYPE_LABEL = { [EntryType.WORK]: 'Rad', [EntryType.ANNUAL]: 'Godišnji', [EntryType.SICK]: 'Bolovanje' };
 const LEAVE_GEN = { [EntryType.ANNUAL]: 'godišnjeg', [EntryType.SICK]: 'bolovanja' };
 const days = (n) => `${n} ${n === 1 ? 'dan' : 'dana'}`;
@@ -112,6 +115,25 @@ export async function renderEntryForm(root, ctx, params = {}) {
   const end = field({ id: 'work-end', label: 'Kraj', value: editing?.end !== undefined ? formatTime(editing.end) : '', inputmode: 'numeric',
     hint: 'Kraj može biti 24:00 (ponoć).', attrs: { placeholder: '16:00', required: true } });
   const workBox = h('div', { id: 'work-fields' }, date.wrap, h('div', { class: 'row' }, start.wrap, end.wrap));
+
+  // Popunjavanje podrazumevane smene (AC-02.5 – AC-02.8): samo nov unos i dok korisnik nije menjao vremena
+  let timesTouched = false;
+  const setTimes = (s, e) => {
+    start.input.value = s;
+    end.input.value = e;
+  };
+  async function applyDefaultShift() {
+    if (editing || timesTouched) return;
+    const day = date.input.value;
+    setTimes('', ''); // dok se baza čita, ne ostaju vremena od prethodnog datuma
+    if (dateError(day)) return;
+    const entries = await run(() => repo.listEntries());
+    // U međuvremenu je promenjen datum ili je korisnik počeo da kuca: odgovor više ne važi
+    if (timesTouched || date.input.value !== day) return;
+    if (!entries.some((e) => e.type === EntryType.WORK && e.date === day)) setTimes(DEFAULT_SHIFT.start, DEFAULT_SHIFT.end);
+  }
+  for (const f of [start, end]) f.input.addEventListener('input', () => { timesTouched = true; });
+  date.input.addEventListener('input', applyDefaultShift);
 
   // Odsustvo
   const from = field({ id: 'leave-from', label: 'Od', type: 'date', value: editing?.from ?? startDate, inputmode: null,
@@ -251,8 +273,8 @@ export async function renderEntryForm(root, ctx, params = {}) {
     notify(msg);
     // Novi unos: forma ostaje za sledeći unos istog dana
     if (type === EntryType.WORK) {
-      start.input.value = '';
-      end.input.value = '';
+      setTimes('', ''); // dan sada ima rad (AC-02.6)
+      timesTouched = false;
       start.input.focus();
     }
   }
@@ -279,6 +301,7 @@ export async function renderEntryForm(root, ctx, params = {}) {
       h('button', { type: 'submit', class: 'primary', text: 'Sačuvaj' })),
   );
   formError.tabIndex = -1;
+  await applyDefaultShift(); // pre prikaza, da polja ne „skoče“
 
   root.replaceChildren(h('h1', { class: 'screen-title', id: 'entry-title', text: editing ? 'Izmena unosa' : 'Novi unos' }), form);
   showType();
