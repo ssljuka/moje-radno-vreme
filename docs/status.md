@@ -40,7 +40,6 @@ zaokruživanje na mesečnom nivou; import formata stare aplikacije (sve ili niš
 ## Otvoreno
 
 - Nema otvorenih pitanja u zahtevima.
-- Kalendar (REQ-18) nije proveren na pravom iPhone-u: izgled, dodir prstom, VoiceOver.
 - Nije provereno: tumačenje praznika 2027 (TC-07.3) prema saopštenju Vlade; prečišćen tekst zakona posle 92/2011.
 - XLSX: sopstveni writer (odluka u T-10); proveren Python `zipfile`/XML i LibreOffice-om. Otvaranje u Numbers i Excel-u (TC-13.3, TC-13.4) nije posebno potvrđeno.
 - Objavljivanje (D-55): repo je **javan** (odluka 04.12.2026). Stvarni podaci su pre prvog push-a uklonjeni iz fixture-a,
@@ -72,6 +71,7 @@ o redosledu naziva praznika (T-02); nedostajao test za prekoračenje u `sumUnits
 |---|---|
 | T-17 smoke test | prošao, aplikacija radi dobro; pojedinačne stavke (offline, restart, share sheet, Numbers/Excel, VoiceOver) nisu posebno prijavljene |
 | TC-16.1a import pravog `Paycheck.csv` | prošao, uvoz u redu |
+| Kalendar (REQ-18, `f0590eb`) | prošao, sve radi dobro; pojedinačne stavke (VoiceOver, obe teme) nisu posebno prijavljene |
 
 ## Sledeći korak
 
